@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexova — Banco de Pruebas TypeScript</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#eef7ff', 100: '#d9edff', 200: '#bce0ff', 300: '#8eccff', 400: '#53b0ff', 500: '#2b8fff', 600: '#1470f5', 700: '#0d5be1', 800: '#114ab6', 900: '#14408f', 950: '#112857' },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-50 to-brand-50 font-sans text-gray-800 antialiased">
+
+  <!-- ─── HEADER ─── -->
+  <header class="sticky top-0 z-50 border-b border-gray-200 bg-white/80 shadow-sm backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+      <div class="flex items-center gap-3">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">N</span>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-gray-900">Nexova Solutions</h1>
+          <p class="text-[10px] leading-tight text-gray-400">Banco de Pruebas · TypeScript</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-gray-400">
+        <span class="hidden sm:inline">src/utils/</span>
+        <span id="status-badge" class="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">● Listo</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-6">
+
+    <!-- ─── ─── ─── SECCIÓN: FILTRADO ─── ─── ─── -->
+    <section class="mb-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm" data-section="filter">
+      <h2 class="mb-1 text-lg font-semibold text-gray-800">🔎 Filtrar</h2>
+      <p class="mb-4 text-sm text-gray-500"><code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">filterBy</code>, <code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">filterByAll</code>, <code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">filterByAny</code></p>
+
+      <div class="mb-4 grid gap-3 sm:grid-cols-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-600">Colección</label>
+          <select id="filter-collection" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+            <option value="candidates">Candidatos</option>
+            <option value="vacancies">Vacantes</option>
+            <option value="clients">Clientes</option>
+            <option value="tickets">Tickets</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600">Campo</label>
+          <select id="filter-field" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+            <option value="status">status</option>
+            <option value="experienceYears">experienceYears</option>
+            <option value="firstName">firstName</option>
+            <option value="lastName">lastName</option>
+            <option value="email">email</option>
+            <option value="score">score</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600">Operador</label>
+          <select id="filter-operator" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+            <option value="eq">= (eq)</option>
+            <option value="neq">≠ (neq)</option>
+            <option value="contains">contiene</option>
+            <option value="gte">≥ (gte)</option>
+            <option value="lte">≤ (lte)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600">Valor</label>
+          <input id="filter-value" type="text" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500" placeholder="Ej: active, 5, María">
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btn-filter" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">Filtrar</button>
+        <button id="btn-filter-all" class="rounded-lg border border-brand-200 bg-white px-4 py-2 text-sm font-medium text-brand-700 transition hover:bg-brand-50 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">Demo: filterByAll</button>
+        <button id="btn-filter-any" class="rounded-lg border border-brand-200 bg-white px-4 py-2 text-sm font-medium text-brand-700 transition hover:bg-brand-50 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">Demo: filterByAny</button>
+      </div>
+      <div id="filter-result" class="mt-4 max-h-64 overflow-auto rounded-lg border border-gray-100 bg-gray-50 p-3 text-xs"></div>
+    </section>
+
+    <!-- ─── ─── ─── SECCIÓN: BÚSQUEDA ─── ─── ─── -->
+    <section class="mb-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm" data-section="search">
+      <h2 class="mb-1 text-lg font-semibold text-gray-800">🔍 Buscar</h2>
+      <p class="mb-4 text-sm text-gray-500"><code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">linearFind</code>, <code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">linearFilter</code>, <code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">linearFindByField</code>, <code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">binaryFindByNumericField</code></p>
+
+      <div class="mb-4 rounded-lg border border-brand-100 bg-brand-50 p-3">
+        <div class="grid gap-3 sm:grid-cols-4">
+          <div>
+            <label class="block text-xs font-medium text-gray-600">Colección</label>
+            <select id="search-collection" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+              <option value="candidates">Candidatos</option>
+              <option value="vacancies">Vacantes</option>
+              <option value="clients">Clientes</option>
+              <option value="tickets">Tickets</option>
+              <option value="programs">Programas</option>
+              <option value="enrollments">Inscripciones</option>
+              <option value="prospects">Prospectos</option>
+              <option value="employees">Empleados</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600">Tipo</label>
+            <select id="search-type" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+              <option value="linearFind">Primera coincidencia (linearFind)</option>
+              <option value="linearFilter">Todas (linearFilter)</option>
+              <option value="linearFindByField">Por campo exacto</option>
+              <option value="binaryFindByNumericField">Binaria por número</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600">Campo</label>
+            <select id="search-field" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+              <option value="firstName">firstName</option>
+              <option value="lastName">lastName</option>
+              <option value="email">email</option>
+              <option value="status">status</option>
+              <option value="score">score</option>
+              <option value="experienceYears">experienceYears</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600">Valor</label>
+            <input id="search-value" type="text" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500" placeholder="Ej: María, 5, maria@email.com">
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="btn-search" class="rounded-lg bg-brand-500 px-5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">🔍 Buscar</button>
+        <span id="search-method-label" class="text-xs text-gray-400">linearFind(items, predicado)</span>
+      </div>
+      <div id="search-result" class="mt-4 max-h-80 overflow-auto rounded-lg border border-gray-100 bg-gray-50 p-4 text-xs font-mono leading-relaxed"></div>
+    </section>
+
+    <!-- ─── ─── ─── SECCIÓN: ORDENACIÓN ─── ─── ─── -->
+    <section class="mb-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm" data-section="sort">
+      <h2 class="mb-1 text-lg font-semibold text-gray-800">📊 Ordenar</h2>
+      <p class="mb-4 text-sm text-gray-500"><code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">sortBy</code>, <code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">sortByMultiple</code></p>
+
+      <div class="mb-4 grid gap-3 sm:grid-cols-3">
+        <div>
+          <label class="block text-xs font-medium text-gray-600">Colección</label>
+          <select id="sort-collection" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+            <option value="candidates">Candidatos</option>
+            <option value="vacancies">Vacantes</option>
+            <option value="tickets">Tickets</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600">Campo</label>
+          <select id="sort-field" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+            <option value="firstName">firstName</option>
+            <option value="lastName">lastName</option>
+            <option value="experienceYears">experienceYears</option>
+            <option value="score">score</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600">Dirección</label>
+          <select id="sort-direction" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+            <option value="asc">Ascendente</option>
+            <option value="desc">Descendente</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btn-sort" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">Ordenar</button>
+        <button id="btn-sort-multi" class="rounded-lg border border-brand-200 bg-white px-4 py-2 text-sm font-medium text-brand-700 transition hover:bg-brand-50 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">Demo: sortByMultiple</button>
+      </div>
+      <div id="sort-result" class="mt-4 max-h-64 overflow-auto rounded-lg border border-gray-100 bg-gray-50 p-3 text-xs"></div>
+    </section>
+
+    <!-- ─── ─── ─── SECCIÓN: PAGINACIÓN ─── ─── ─── -->
+    <section class="mb-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm" data-section="paginate">
+      <h2 class="mb-1 text-lg font-semibold text-gray-800">📄 Paginación</h2>
+      <p class="mb-4 text-sm text-gray-500"><code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">paginate</code></p>
+
+      <div class="mb-4 grid gap-3 sm:grid-cols-3">
+        <div>
+          <label class="block text-xs font-medium text-gray-600">Colección</label>
+          <select id="page-collection" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+            <option value="candidates">Candidatos</option>
+            <option value="vacancies">Vacantes</option>
+            <option value="tickets">Tickets</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600">Página</label>
+          <input id="page-number" type="number" value="1" min="1" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600">Tamaño</label>
+          <input id="page-size" type="number" value="3" min="1" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+        </div>
+      </div>
+      <button id="btn-paginate" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">Paginar</button>
+      <div id="page-result" class="mt-4 max-h-64 overflow-auto rounded-lg border border-gray-100 bg-gray-50 p-3 text-xs"></div>
+    </section>
+
+    <!-- ─── ─── ─── SECCIÓN: AGREGACIÓN ─── ─── ─── -->
+    <section class="mb-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm" data-section="aggregate">
+      <h2 class="mb-1 text-lg font-semibold text-gray-800">📈 Agregación</h2>
+      <p class="mb-4 text-sm text-gray-500"><code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">countByCategory</code>, <code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">numericSummary</code>, <code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">groupBy</code>, <code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">generateReport</code></p>
+
+      <div class="mb-4 grid gap-3 sm:grid-cols-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-600">Colección</label>
+          <select id="agg-collection" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+            <option value="candidates">Candidatos</option>
+            <option value="vacancies">Vacantes</option>
+            <option value="tickets">Tickets</option>
+            <option value="programs">Programas</option>
+            <option value="enrollments">Inscripciones</option>
+            <option value="prospects">Prospectos</option>
+            <option value="employees">Empleados</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600">Categoría</label>
+          <select id="agg-category" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+            <option value="status">status</option>
+            <option value="department">department</option>
+            <option value="priority">priority</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600">Numérico</label>
+          <select id="agg-numeric" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+            <option value="experienceYears">experienceYears</option>
+            <option value="score">score</option>
+            <option value="estimatedDealValue">estimatedDealValue</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btn-agg-category" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">Contar por categoría</button>
+        <button id="btn-agg-summary" class="rounded-lg border border-brand-200 bg-white px-4 py-2 text-sm font-medium text-brand-700 transition hover:bg-brand-50 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">Resumen numérico</button>
+        <button id="btn-agg-group" class="rounded-lg border border-brand-200 bg-white px-4 py-2 text-sm font-medium text-brand-700 transition hover:bg-brand-50 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">GroupBy</button>
+        <button id="btn-agg-report" class="rounded-lg border border-brand-200 bg-white px-4 py-2 text-sm font-medium text-brand-700 transition hover:bg-brand-50 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">Reporte completo</button>
+      </div>
+      <div id="agg-result" class="mt-4 grid gap-3 sm:grid-cols-2"></div>
+    </section>
+
+    <!-- ─── ─── ─── SECCIÓN: VALIDACIÓN ─── ─── ─── -->
+    <section class="mb-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm" data-section="validation">
+      <h2 class="mb-1 text-lg font-semibold text-gray-800">✅ Validación</h2>
+      <p class="mb-4 text-sm text-gray-500"><code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">validateCandidate</code>, <code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">validateJobVacancy</code>, <code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">validateSupportTicket</code>, <code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">validateTrainingPrice</code>, <code class="rounded bg-gray-100 px-1 py-0.5 text-xs text-brand-600">validateExecutiveSearchSLA</code> y +12 más</p>
+
+      <div class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <select id="validation-select" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+          <option value="candidate">Candidato</option>
+          <option value="vacancy">Vacante</option>
+          <option value="executive-search-sla">SLA búsqueda ejecutiva</option>
+          <option value="ticket">Ticket de soporte</option>
+          <option value="ticket-sla">SLA ticket 24h</option>
+          <option value="training-program">Programa capacitación</option>
+          <option value="training-price">Precio capacitación</option>
+          <option value="training-date">Fechas inscripción</option>
+          <option value="headhunting-discount">Dto. headhunting</option>
+          <option value="payment-schedule">Calendario pago</option>
+          <option value="outsourcing-team">Tamaño equipo outsourcing</option>
+          <option value="outsourcing-contract">Duración contrato</option>
+          <option value="prospect">Prospecto ventas</option>
+          <option value="client">Cliente</option>
+          <option value="conflict-interest">Conflicto interés</option>
+        </select>
+        <button id="btn-validate-valid" class="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">✅ Caso válido</button>
+        <button id="btn-validate-invalid" class="rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">❌ Caso inválido</button>
+      </div>
+      <div id="validation-result" class="mt-4 max-h-80 overflow-auto rounded-lg border border-gray-100 bg-gray-50 p-3 text-xs"></div>
+    </section>
+
+    <!-- ─── ─── ─── SECCIÓN: VALIDACIÓN LIBRE ─── ─── ─── -->
+    <section class="mb-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm" data-section="free-validation">
+      <h2 class="mb-1 text-lg font-semibold text-gray-800">✏️ Validación libre</h2>
+      <p class="mb-4 text-sm text-gray-500">Escribe cualquier función de validación y su entrada en JSON</p>
+
+      <div class="mb-4 grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="block text-xs font-medium text-gray-600">Función</label>
+          <select id="free-validation-fn" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+            <option value="validateCandidate">validateCandidate</option>
+            <option value="validateJobVacancy">validateJobVacancy</option>
+            <option value="validateSupportTicket">validateSupportTicket</option>
+            <option value="validateTrainingProgram">validateTrainingProgram</option>
+            <option value="validateTrainingPrice">validateTrainingPrice</option>
+            <option value="validateSalesProspect">validateSalesProspect</option>
+            <option value="validateClient">validateClient</option>
+            <option value="validateExecutiveSearchSLA">validateExecutiveSearchSLA</option>
+            <option value="validateTicketSLA">validateTicketSLA</option>
+            <option value="validateHeadhuntingDiscount">validateHeadhuntingDiscount</option>
+            <option value="validatePaymentSchedule">validatePaymentSchedule</option>
+            <option value="validateOutsourcingTeamSize">validateOutsourcingTeamSize</option>
+            <option value="validateNoConflictOfInterest">validateNoConflictOfInterest</option>
+          </select>
+        </div>
+        <div class="flex items-end">
+          <button id="btn-free-validate" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">Validar</button>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-gray-600">Entrada (JSON)</label>
+        <textarea id="free-validation-input" rows="5" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 font-mono text-xs shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500" placeholder='{&#10;  "firstName": "María",&#10;  "lastName": "García",&#10;  "email": "maria@email.com",&#10;  "phone": "+34 600 000 000"&#10;}'></textarea>
+      </div>
+      <div id="free-validation-result" class="mt-4 max-h-64 overflow-auto rounded-lg border border-gray-100 bg-gray-50 p-3 text-xs"></div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-gray-200 bg-white/60 py-4 text-center text-xs text-gray-400">
+    Nexova Solutions — Proyecto de Ingeniería de IA · TipoScript · Tailwind CSS
+  </footer>
+
+  <!-- ─── ─── ─── ─── DATOS DE EJEMPLO ─── ─── ─── ─── -->
+  <script>
+    var DATA = {
+      candidates: [
+        { id: 'c1', firstName: 'María', lastName: 'García', email: 'maria@email.com', phone: '+34 600 000 000', skills: ['JavaScript', 'React', 'Node'], experienceYears: 5, languages: ['ES', 'EN'], status: 'open', score: 88 },
+        { id: 'c2', firstName: 'Carlos', lastName: 'López', email: 'carlos@email.com', phone: '+34 611 111 111', skills: ['Python', 'Django', 'SQL'], experienceYears: 8, languages: ['ES', 'EN', 'FR'], status: 'interviewing', score: 92 },
+        { id: 'c3', firstName: 'Ana', lastName: 'Martínez', email: 'ana@email.com', phone: '+34 622 222 222', skills: ['Java', 'Spring', 'Kubernetes'], experienceYears: 12, languages: ['ES', 'EN'], status: 'placed', score: 95 },
+        { id: 'c4', firstName: 'David', lastName: 'Ramírez', email: 'david@email.com', phone: '+34 633 333 333', skills: ['TypeScript', 'Angular', 'AWS'], experienceYears: 3, languages: ['ES'], status: 'open', score: 72 },
+        { id: 'c5', firstName: 'Laura', lastName: 'Fernández', email: 'laura@email.com', phone: '+34 644 444 444', skills: ['Go', 'Docker', 'Microservicios'], experienceYears: 7, languages: ['ES', 'EN', 'DE'], status: 'interviewing', score: 90 },
+      ],
+      vacancies: [
+        { id: 'v1', title: 'Senior Fullstack Developer', department: 'Engineering', serviceLine: 'headhunting', clientId: 'cl1', requiredSkills: ['React', 'Node', 'TypeScript'], minExperienceYears: 5, requiredLanguages: ['EN'], salaryRange: { min: 60000, max: 90000 }, status: 'open', shortlistCount: 0, weeksElapsed: 2 },
+        { id: 'v2', title: 'Data Engineer', department: 'Data', serviceLine: 'headhunting', clientId: 'cl2', requiredSkills: ['Python', 'SQL', 'Spark'], minExperienceYears: 3, requiredLanguages: ['EN'], salaryRange: { min: 50000, max: 75000 }, status: 'open', shortlistCount: 1, weeksElapsed: 5 },
+        { id: 'v3', title: 'CTO', department: 'Executive', serviceLine: 'headhunting', clientId: 'cl1', requiredSkills: ['Leadership', 'Architecture', 'Strategy'], minExperienceYears: 10, requiredLanguages: ['EN', 'ES'], salaryRange: { min: 120000, max: 180000 }, status: 'open', shortlistCount: 0, weeksElapsed: 6 },
+        { id: 'v4', title: 'Support Agent L1', department: 'Support', serviceLine: 'support-outsourcing', clientId: 'cl3', requiredSkills: ['Communication', 'CRM'], minExperienceYears: 1, requiredLanguages: ['EN'], salaryRange: { min: 24000, max: 36000 }, status: 'filled', shortlistCount: 4, weeksElapsed: 3 },
+      ],
+      clients: [
+        { id: 'cl1', companyName: 'TechCorp', industry: 'technology', contactName: 'John Smith', contactEmail: 'john@techcorp.com', contactPhone: '+1 305 000 0000', relationshipStartDate: '2020-03-15', status: 'active', activeServiceLines: ['headhunting', 'corporate-training'] },
+        { id: 'cl2', companyName: 'RetailPlus', industry: 'retail', contactName: 'Sarah Connor', contactEmail: 'sarah@retailplus.com', contactPhone: '+34 900 000 000', relationshipStartDate: '2022-01-10', status: 'active', activeServiceLines: ['support-outsourcing'] },
+        { id: 'cl3', companyName: 'FinanceBank', industry: 'financial-services', contactName: 'Michael Brown', contactEmail: 'michael@financebank.com', contactPhone: '+1 212 000 0000', relationshipStartDate: '2019-07-22', status: 'active', activeServiceLines: ['headhunting', 'support-outsourcing', 'corporate-training'] },
+        { id: 'cl4', companyName: 'StartupAI', industry: 'technology', contactName: 'Elena Torres', contactEmail: 'elena@startupai.io', contactPhone: '+34 611 000 000', relationshipStartDate: '2023-11-01', status: 'inactive', activeServiceLines: ['headhunting'] },
+      ],
+      tickets: [
+        { id: 't1', clientId: 'cl2', subject: 'Error en login', description: 'No puedo acceder al panel', priority: 'high', status: 'open', createdAt: new Date(Date.now() - 10 * 3600000).toISOString(), slaDeadline: new Date(Date.now() + 14 * 3600000).toISOString() },
+        { id: 't2', clientId: 'cl3', subject: 'Lentitud en sistema', description: 'El sistema responde muy lento desde ayer', priority: 'critical', status: 'open', createdAt: new Date(Date.now() - 48 * 3600000).toISOString(), slaDeadline: new Date(Date.now() - 24 * 3600000).toISOString() },
+        { id: 't3', clientId: 'cl2', subject: 'Actualizar datos', description: 'Necesito actualizar la dirección fiscal', priority: 'low', status: 'resolved', createdAt: new Date(Date.now() - 72 * 3600000).toISOString(), slaDeadline: new Date(Date.now() - 48 * 3600000).toISOString(), resolvedAt: new Date(Date.now() - 60 * 3600000).toISOString() },
+        { id: 't4', clientId: 'cl1', subject: 'Nuevo usuario', description: 'Crear cuenta para el nuevo manager', priority: 'medium', status: 'open', createdAt: new Date(Date.now() - 2 * 3600000).toISOString(), slaDeadline: new Date(Date.now() + 22 * 3600000).toISOString() },
+      ],
+      programs: [
+        { id: 'p1', title: 'Liderazgo Transformacional', description: 'Programa intensivo de liderazgo', durationWeeks: 8, maxGroupSize: 15, basePrice: 6200, topics: ['Liderazgo', 'Comunicación', 'Toma de decisiones'], modality: 'in-person', status: 'active' },
+        { id: 'p2', title: 'Comunicación Efectiva', description: 'Habilidades de comunicación interpersonal', durationWeeks: 4, maxGroupSize: 15, basePrice: 3500, topics: ['Comunicación', 'Escucha activa', 'Feedback'], modality: 'virtual', status: 'active' },
+        { id: 'p3', title: 'Gestión de Equipos', description: 'Métodos ágiles y liderazgo de equipos', durationWeeks: 12, maxGroupSize: 15, basePrice: 8900, topics: ['Agile', 'Liderazgo', 'Productividad'], modality: 'hybrid', status: 'draft' },
+        { id: 'p4', title: 'Negociación Avanzada', description: 'Técnicas de negociación para directivos', durationWeeks: 8, maxGroupSize: 20, basePrice: 6200, topics: ['Negociación', 'Persuasión'], modality: 'in-person', status: 'active' },
+      ],
+      enrollments: [
+        { id: 'e1', programId: 'p1', clientId: 'cl1', groupSize: 12, startDate: '2026-02-01', endDate: '2026-03-28', totalPrice: 74400, status: 'confirmed' },
+        { id: 'e2', programId: 'p2', clientId: 'cl3', groupSize: 10, startDate: '2026-03-15', endDate: '2026-04-11', totalPrice: 35000, status: 'active' },
+        { id: 'e3', programId: 'p1', clientId: 'cl3', groupSize: 15, startDate: '2026-05-01', endDate: '2026-06-26', totalPrice: 93000, status: 'pending' },
+      ],
+      prospects: [
+        { id: 'pr1', companyName: 'HealthTech', industry: 'technology', contactName: 'Dr. Pérez', contactEmail: 'perez@healthtech.com', interestedServiceLines: ['headhunting', 'corporate-training'], status: 'new', estimatedDealValue: 45000, notes: 'Interesado en headhunting para CTO' },
+        { id: 'pr2', companyName: 'GreenEnergy', industry: 'technology', contactName: 'Ana Green', contactEmail: 'ana@greenenergy.com', interestedServiceLines: ['support-outsourcing'], status: 'qualified', estimatedDealValue: 120000, notes: 'Busca outsourcing de soporte' },
+        { id: 'pr3', companyName: 'LegalCorp', industry: 'financial-services', contactName: 'Tomás Legal', contactEmail: 'tomas@legalcorp.com', interestedServiceLines: ['headhunting'], status: 'meeting-scheduled', estimatedDealValue: 65000 },
+        { id: 'pr4', companyName: 'EduTech', industry: 'technology', contactName: 'Sofía Ruiz', contactEmail: 'sofia@edutech.com', interestedServiceLines: ['corporate-training'], status: 'proposal-sent', estimatedDealValue: 28000 },
+        { id: 'pr5', companyName: 'RetailOnline', industry: 'retail', contactName: 'Marco Polo', contactEmail: 'marco@retailonline.com', interestedServiceLines: ['support-outsourcing', 'corporate-training'], status: 'new', estimatedDealValue: 0 },
+      ],
+      employees: [
+        { id: 'e1', firstName: 'Laura', lastName: 'Mendoza', email: 'laura.mendoza@nexova.com', department: 'executive', role: 'CEO', hireDate: '2011-04-01', status: 'active' },
+        { id: 'e2', firstName: 'Javier', lastName: 'Almeida', email: 'javier.almeida@nexova.com', department: 'operations', role: 'Head of Talent Selection', hireDate: '2013-06-15', status: 'active' },
+        { id: 'e3', firstName: 'Marcos', lastName: 'Ibáñez', email: 'marcos.ibanez@nexova.com', department: 'sales', role: 'Sales Director', hireDate: '2015-02-01', status: 'active' },
+        { id: 'e4', firstName: 'Elena', lastName: 'Vargas', email: 'elena.vargas@nexova.com', department: 'training', role: 'Head of Corporate Training', hireDate: '2016-09-01', status: 'active' },
+        { id: 'e5', firstName: 'Roberto', lastName: 'Díaz', email: 'roberto.diaz@nexova.com', department: 'support', role: 'Support Manager', hireDate: '2018-01-15', status: 'active' },
+        { id: 'e6', firstName: 'Sergio', lastName: 'Molina', email: 'sergio.molina@nexova.com', department: 'engineering', role: 'CTO', hireDate: '2019-03-01', status: 'active' },
+      ],
+    };
+  </script>
+
+  <!-- ─── ─── ─── ─── FUNCIONES ─── ─── ─── ─── -->
+  <script>
+    // Versiones en JS de las funciones TypeScript para usar en el navegador
+    // (las funciones reales están en src/utils/*.ts)
+
+    // --- FILTAR ---
+    function filterBy(items, field, value, operator) {
+      return items.filter(function (item) {
+        var v = item[field];
+        switch (operator) {
+          case 'eq': return v === value;
+          case 'neq': return v !== value;
+          case 'contains': return v != null && String(v).toLowerCase().includes(String(value).toLowerCase());
+          case 'gte': return v >= value;
+          case 'lte': return v <= value;
+          case 'gt': return v > value;
+          case 'lt': return v < value;
+          case 'in': return Array.isArray(v) && v.indexOf(value) !== -1;
+          default: return true;
+        }
+      });
+    }
+
+    function filterByAll(items, criteria) {
+      return criteria.reduce(function (acc, c) {
+        return filterBy(acc, c.field, c.value, c.operator);
+      }, items);
+    }
+
+    function filterByAny(items, criteria) {
+      return items.filter(function (item) {
+        return criteria.some(function (c) {
+          var filtered = filterBy([item], c.field, c.value, c.operator);
+          return filtered.length > 0;
+        });
+      });
+    }
+
+    // --- BUSCAR ---
+    function linearFind(items, predicate) {
+      for (var i = 0; i < items.length; i++) {
+        if (predicate(items[i])) return items[i];
+      }
+      return undefined;
+    }
+
+    function linearFilter(items, predicate) {
+      var result = [];
+      for (var i = 0; i < items.length; i++) {
+        if (predicate(items[i])) result.push(items[i]);
+      }
+      return result;
+    }
+
+    function linearFindByField(items, field, value) {
+      return linearFind(items, function (item) { return item[field] === value; });
+    }
+
+    function binaryFindByNumericField(items, field, target) {
+      var lo = 0, hi = items.length - 1;
+      while (lo <= hi) {
+        var mid = (lo + hi) >>> 1;
+        var v = items[mid][field];
+        if (v === target) return items[mid];
+        if (v < target) lo = mid + 1;
+        else hi = mid - 1;
+      }
+      return undefined;
+    }
+
+    // --- ORDENAR ---
+    function sortBy(items, field, direction) {
+      var sorted = items.slice();
+      sorted.sort(function (a, b) {
+        var av = a[field], bv = b[field];
+        if (av == null) return -1;
+        if (bv == null) return 1;
+        if (typeof av === 'string') {
+          var cmp = av.localeCompare(bv);
+          return direction === 'asc' ? cmp : -cmp;
+        }
+        return direction === 'asc' ? av - bv : bv - av;
+      });
+      return sorted;
+    }
+
+    function sortByMultiple(items, criteria) {
+      var sorted = items.slice();
+      sorted.sort(function (a, b) {
+        for (var i = 0; i < criteria.length; i++) {
+          var f = criteria[i].field, d = criteria[i].direction;
+          var av = a[f], bv = b[f];
+          if (av == null) return -1;
+          if (bv == null) return 1;
+          var cmp = typeof av === 'string' ? av.localeCompare(bv) : av - bv;
+          if (cmp !== 0) return d === 'asc' ? cmp : -cmp;
+        }
+        return 0;
+      });
+      return sorted;
+    }
+
+    // --- PAGINACIÓN ---
+    function paginate(items, pageNumber, pageSize) {
+      var total = items.length;
+      var totalPages = Math.max(1, Math.ceil(total / pageSize));
+      var page = Math.max(1, Math.min(pageNumber, totalPages));
+      var start = (page - 1) * pageSize;
+      return { items: items.slice(start, start + pageSize), total: total, page: page, totalPages: totalPages };
+    }
+
+    // --- AGREGACIÓN ---
+    function countByCategory(items, field) {
+      var map = {};
+      items.forEach(function (item) {
+        var key = item[field] != null ? String(item[field]) : 'unknown';
+        map[key] = (map[key] || 0) + 1;
+      });
+      return Object.keys(map).map(function (k) { return { category: k, count: map[k] }; })
+        .sort(function (a, b) { return b.count - a.count; });
+    }
+
+    function numericSummary(items, field) {
+      var values = items.map(function (item) { return item[field]; }).filter(function (v) { return typeof v === 'number'; });
+      if (values.length === 0) return { count: 0, sum: 0, average: 0, min: undefined, max: undefined };
+      var sum = values.reduce(function (a, b) { return a + b; }, 0);
+      return { count: values.length, sum: sum, average: sum / values.length, min: Math.min.apply(null, values), max: Math.max.apply(null, values) };
+    }
+
+    function groupBy(items, field) {
+      var map = {};
+      items.forEach(function (item) {
+        var key = item[field] != null ? String(item[field]) : 'unknown';
+        if (!map[key]) map[key] = [];
+        map[key].push(item);
+      });
+      return map;
+    }
+
+    function generateReport(items, categoryField, numericField) {
+      return { categoryBreakdown: countByCategory(items, categoryField), numericSummary: numericSummary(items, numericField) };
+    }
+
+    // --- VALIDACIÓN ---
+    function validateCandidate(candidate) {
+      var errors = [];
+      if (!candidate.firstName) errors.push('El nombre del candidato es obligatorio.');
+      if (!candidate.lastName) errors.push('El apellido del candidato es obligatorio.');
+      if (!candidate.email) errors.push('El email del candidato es obligatorio.');
+      if (!candidate.phone) errors.push('El teléfono del candidato es obligatorio.');
+      if (candidate.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(candidate.email)) errors.push('El email no tiene un formato válido.');
+      if (candidate.experienceYears != null && candidate.experienceYears < 0) errors.push('La experiencia no puede ser negativa.');
+      return { valid: errors.length === 0, errors: errors };
+    }
+
+    function validateJobVacancy(vacancy) {
+      var errors = [];
+      if (!vacancy.title) errors.push('El título de la vacante es obligatorio.');
+      if (!vacancy.clientId) errors.push('La vacante debe estar asociada a un cliente.');
+      if (!vacancy.serviceLine) errors.push('La línea de servicio es obligatoria.');
+      if (vacancy.salaryRange) {
+        if (vacancy.salaryRange.min < 0) errors.push('El salario mínimo no puede ser negativo.');
+        if (vacancy.salaryRange.max < 0) errors.push('El salario máximo no puede ser negativo.');
+        if (vacancy.salaryRange.min > vacancy.salaryRange.max) errors.push('El salario mínimo no puede ser mayor que el máximo.');
+      }
+      return { valid: errors.length === 0, errors: errors };
+    }
+
+    function validateExecutiveSearchSLA(weeksElapsed, shortlistCount) {
+      var errors = [];
+      if (weeksElapsed >= 4 && shortlistCount === 0)
+        errors.push('4+ semanas sin candidatos. Debe escalar a Javier Almeida.');
+      if (weeksElapsed > 8 && shortlistCount < 3)
+        errors.push('8+ semanas con menos de 3 candidatos en shortlist.');
+      return { valid: errors.length === 0, errors: errors };
+    }
+
+    function validateSupportTicket(ticket) {
+      var errors = [];
+      if (!ticket.subject) errors.push('El asunto del ticket es obligatorio.');
+      if (!ticket.description) errors.push('La descripción del ticket es obligatoria.');
+      if (!ticket.clientId) errors.push('El ticket debe estar asociado a un cliente.');
+      return { valid: errors.length === 0, errors: errors };
+    }
+
+    function validateTicketSLA(createdAt, slaDeadline) {
+      var errors = [];
+      if (!createdAt || !slaDeadline) return { valid: false, errors: ['Fechas requeridas'] };
+      var now = Date.now();
+      var deadline = new Date(slaDeadline).getTime();
+      if (now > deadline) errors.push('El SLA de 24h ha sido superado.');
+      return { valid: errors.length === 0, errors: errors };
+    }
+
+    function validateTrainingProgram(program) {
+      var errors = [];
+      if (!program.title) errors.push('El título del programa es obligatorio.');
+      var valid = [4, 8, 12];
+      if (program.durationWeeks != null && valid.indexOf(program.durationWeeks) === -1)
+        errors.push('Duración debe ser 4, 8 o 12 semanas.');
+      if (program.basePrice != null && program.basePrice <= 0)
+        errors.push('El precio base debe ser mayor a 0.');
+      return { valid: errors.length === 0, errors: errors };
+    }
+
+    function validateTrainingPrice(durationWeeks, basePrice, groupSize) {
+      var errors = [];
+      var minPrices = { 4: 3500, 8: 6200, 12: 8900 };
+      if (minPrices[durationWeeks] && basePrice < minPrices[durationWeeks])
+        errors.push('Precio mínimo para ' + durationWeeks + ' semanas es $' + minPrices[durationWeeks] + '.');
+      if (groupSize > 15)
+        errors.push('Grupos >15 personas requieren cotización personalizada.');
+      return { valid: errors.length === 0, errors: errors };
+    }
+
+    function validateEnrollmentDates(startDate, endDate, durationWeeks) {
+      var errors = [];
+      var start = new Date(startDate);
+      var end = new Date(endDate);
+      if (isNaN(start.getTime())) errors.push('Fecha inicio inválida.');
+      if (isNaN(end.getTime())) errors.push('Fecha fin inválida.');
+      if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+        if (end <= start) errors.push('La fecha fin debe ser posterior a inicio.');
+        var diffDays = (end - start) / (1000 * 60 * 60 * 24);
+        var expectedDays = durationWeeks * 7;
+        if (Math.abs(diffDays - expectedDays) > 3)
+          errors.push('La duración no coincide con la del programa (tolerancia ±3 días).');
+      }
+      return { valid: errors.length === 0, errors: errors };
+    }
+
+    function validateHeadhuntingDiscount(discountRate, approvedByMarcos) {
+      var errors = [];
+      if (discountRate < 22 && !approvedByMarcos)
+        errors.push('Descuento <22% requiere aprobación de Marcos Ibáñez.');
+      return { valid: errors.length === 0, errors: errors };
+    }
+
+    function validatePaymentSchedule(isNewClient, yearsOfRelationship) {
+      var errors = [];
+      if (isNewClient)
+        errors.push('El calendario 30/30/40 es no negociable para nuevos clientes.');
+      else if (yearsOfRelationship <= 2)
+        errors.push('Se requiere más de 2 años de relación para un calendario alternativo.');
+      return { valid: errors.length === 0, errors: errors };
+    }
+
+    function validateOutsourcingTeamSize(agentCount) {
+      var errors = [];
+      if (agentCount < 5) errors.push('El equipo mínimo es de 5 agentes.');
+      return { valid: errors.length === 0, errors: errors };
+    }
+
+    function validateOutsourcingContractDuration(months) {
+      var errors = [];
+      if (months < 6) errors.push('El contrato mínimo es de 6 meses.');
+      return { valid: errors.length === 0, errors: errors };
+    }
+
+    function validateSalesProspect(prospect) {
+      var errors = [];
+      if (!prospect.companyName) errors.push('El nombre de la empresa es obligatorio.');
+      if (!prospect.contactName) errors.push('El nombre del contacto es obligatorio.');
+      if (!prospect.contactEmail) errors.push('El email del contacto es obligatorio.');
+      if (prospect.estimatedDealValue != null && prospect.estimatedDealValue < 0)
+        errors.push('El valor estimado no puede ser negativo.');
+      if (!prospect.interestedServiceLines || prospect.interestedServiceLines.length === 0)
+        errors.push('Debe estar interesado en al menos una línea de servicio.');
+      return { valid: errors.length === 0, errors: errors };
+    }
+
+    function validateClient(client) {
+      var errors = [];
+      if (!client.companyName) errors.push('El nombre de la empresa es obligatorio.');
+      if (!client.contactName) errors.push('El nombre del contacto es obligatorio.');
+      if (!client.contactEmail) errors.push('El email del contacto es obligatorio.');
+      if (!client.industry) errors.push('El sector industrial es obligatorio.');
+      return { valid: errors.length === 0, errors: errors };
+    }
+
+    function validateNoConflictOfInterest(industry1, industry2) {
+      var errors = [];
+      if (industry1 === industry2)
+        errors.push('Conflicto de interés: misma industria (' + industry1 + ').');
+      return { valid: errors.length === 0, errors: errors };
+    }
+
+    // --- HELPERS ---
+    function showResult(elementId, data) {
+      var el = document.getElementById(elementId);
+      if (!el) return;
+      el.textContent = JSON.stringify(data, null, 2);
+    }
+
+    // ─── ─── ─── ─── EVENTOS ─── ─── ─── ───
+
+    // --- FILTRAR ---
+    document.getElementById('btn-filter').addEventListener('click', function () {
+      var items = DATA[document.getElementById('filter-collection').value];
+      var field = document.getElementById('filter-field').value;
+      var operator = document.getElementById('filter-operator').value;
+      var raw = document.getElementById('filter-value').value;
+      var parsed;
+      var num = Number(raw);
+      parsed = raw.trim() === '' ? '' : (isNaN(num) ? raw : num);
+      var result = filterBy(items, field, parsed, operator);
+      showResult('filter-result', result.length > 0 ? result : { mensaje: 'Sin resultados' });
+    });
+
+    document.getElementById('btn-filter-all').addEventListener('click', function () {
+      var result = filterByAll(DATA.candidates, [
+        { field: 'status', value: 'open', operator: 'neq' },
+        { field: 'experienceYears', value: 3, operator: 'gte' },
+      ]);
+      showResult('filter-result', result.length > 0 ? result : { mensaje: 'Sin resultados' });
+    });
+
+    document.getElementById('btn-filter-any').addEventListener('click', function () {
+      var result = filterByAny(DATA.candidates, [
+        { field: 'experienceYears', value: 10, operator: 'gte' },
+        { field: 'score', value: 90, operator: 'gte' },
+      ]);
+      showResult('filter-result', result.length > 0 ? result : { mensaje: 'Sin resultados' });
+    });
+
+    // --- BUSCAR ---
+    var searchFieldSelect = document.getElementById('search-field');
+    var searchTypeSelect = document.getElementById('search-type');
+    var searchMethodLabel = document.getElementById('search-method-label');
+
+    var fieldMap = {
+      candidates: ['firstName','lastName','email','status','score','experienceYears','phone'],
+      vacancies: ['title','department','status','minExperienceYears','weeksElapsed','serviceLine'],
+      clients: ['companyName','industry','status','contactName'],
+      tickets: ['subject','priority','status'],
+      programs: ['title','durationWeeks','modality','status','basePrice'],
+      enrollments: ['status','groupSize','totalPrice'],
+      prospects: ['companyName','industry','status','estimatedDealValue'],
+      employees: ['firstName','lastName','email','department','role','status'],
+    };
+
+    document.getElementById('search-collection').addEventListener('change', function () {
+      var coll = this.value;
+      var fields = fieldMap[coll] || ['firstName'];
+      searchFieldSelect.innerHTML = fields.map(function (f) {
+        return '<option value="' + f + '">' + f + '</option>';
+      }).join('');
+    });
+
+    searchTypeSelect.addEventListener('change', function () {
+      var labels = {
+        linearFind: 'linearFind(items, predicado)',
+        linearFilter: 'linearFilter(items, predicado)',
+        linearFindByField: 'linearFindByField(items, campo, valor)',
+        binaryFindByNumericField: 'binaryFindByNumericField(items, campo, num)',
+      };
+      searchMethodLabel.textContent = labels[this.value] || '';
+    });
+
+    document.getElementById('btn-search').addEventListener('click', function () {
+      var collection = document.getElementById('search-collection').value;
+      var type = searchTypeSelect.value;
+      var field = searchFieldSelect.value;
+      var value = document.getElementById('search-value').value;
+      var items = DATA[collection];
+      var result;
+
+      switch (type) {
+        case 'linearFind':
+          result = linearFind(items, function (item) {
+            var v = item[field];
+            return v != null && String(v).toLowerCase() === value.toLowerCase();
+          });
+          break;
+        case 'linearFilter':
+          result = linearFilter(items, function (item) {
+            var v = item[field];
+            return v != null && String(v).toLowerCase().includes(value.toLowerCase());
+          });
+          break;
+        case 'linearFindByField':
+          result = linearFindByField(items, field, value);
+          break;
+        case 'binaryFindByNumericField': {
+          var num = Number(value);
+          var sorted = items.slice().sort(function (a, b) {
+            return (a[field] || 0) - (b[field] || 0);
+          });
+          result = binaryFindByNumericField(sorted, field, num);
+          break;
+        }
+      }
+      showResult('search-result', result || { mensaje: 'No se encontraron coincidencias.' });
+    });
+
+    // Inicializar campo y etiqueta de búsqueda
+    document.getElementById('search-collection').dispatchEvent(new Event('change'));
+    searchTypeSelect.dispatchEvent(new Event('change'));
+
+    // --- ORDENAR ---
+    document.getElementById('btn-sort').addEventListener('click', function () {
+      var items = DATA[document.getElementById('sort-collection').value];
+      var field = document.getElementById('sort-field').value;
+      var direction = document.getElementById('sort-direction').value;
+      showResult('sort-result', sortBy(items, field, direction));
+    });
+
+    document.getElementById('btn-sort-multi').addEventListener('click', function () {
+      showResult('sort-result', sortByMultiple(DATA.candidates, [
+        { field: 'status', direction: 'asc' },
+        { field: 'experienceYears', direction: 'desc' },
+      ]));
+    });
+
+    // --- PAGINACIÓN ---
+    document.getElementById('btn-paginate').addEventListener('click', function () {
+      var items = DATA[document.getElementById('page-collection').value];
+      var page = Number(document.getElementById('page-number').value);
+      var size = Number(document.getElementById('page-size').value);
+      showResult('page-result', paginate(items, page, size));
+    });
+
+    // --- AGREGACIÓN ---
+    document.getElementById('btn-agg-category').addEventListener('click', function () {
+      var items = DATA[document.getElementById('agg-collection').value];
+      var field = document.getElementById('agg-category').value;
+      showResult('agg-result', countByCategory(items, field));
+    });
+
+    document.getElementById('btn-agg-summary').addEventListener('click', function () {
+      var items = DATA[document.getElementById('agg-collection').value];
+      var field = document.getElementById('agg-numeric').value;
+      showResult('agg-result', numericSummary(items, field));
+    });
+
+    document.getElementById('btn-agg-group').addEventListener('click', function () {
+      var items = DATA[document.getElementById('agg-collection').value];
+      var field = document.getElementById('agg-category').value;
+      showResult('agg-result', groupBy(items, field));
+    });
+
+    document.getElementById('btn-agg-report').addEventListener('click', function () {
+      var items = DATA[document.getElementById('agg-collection').value];
+      var cat = document.getElementById('agg-category').value;
+      var num = document.getElementById('agg-numeric').value;
+      showResult('agg-result', generateReport(items, cat, num));
+    });
+
+    // --- VALIDACIÓN ---
+    var validSamples = {
+      candidate: { firstName: 'María', lastName: 'García', email: 'maria@email.com', phone: '+34 600 000 000', experienceYears: 5 },
+      vacancy: { title: 'Fullstack Dev', clientId: 'cl1', serviceLine: 'headhunting', salaryRange: { min: 50000, max: 80000 } },
+      'executive-search-sla': { weeksElapsed: 2, shortlistCount: 1 },
+      ticket: { subject: 'Error en login', description: 'No puedo acceder', clientId: 'cl2' },
+      'ticket-sla': { createdAt: new Date().toISOString(), slaDeadline: new Date(Date.now() + 24 * 3600000).toISOString() },
+      'training-program': { title: 'Liderazgo', durationWeeks: 8, basePrice: 6200 },
+      'training-price': { durationWeeks: 8, basePrice: 6200, groupSize: 12 },
+      'training-date': { startDate: '2026-02-01', endDate: '2026-03-28', durationWeeks: 8 },
+      'headhunting-discount': { discountRate: 22, approvedByMarcos: false },
+      'payment-schedule': { isNewClient: false, yearsOfRelationship: 3 },
+      'outsourcing-team': { agentCount: 5 },
+      'outsourcing-contract': { months: 6 },
+      prospect: { companyName: 'TechCorp', contactName: 'John', contactEmail: 'john@tech.com', interestedServiceLines: ['headhunting'], estimatedDealValue: 50000 },
+      client: { companyName: 'TechCorp', contactName: 'John', contactEmail: 'john@tech.com', industry: 'technology' },
+      'conflict-interest': { industry1: 'technology', industry2: 'retail' },
+    };
+
+    var invalidSamples = {
+      candidate: { firstName: '', lastName: '', email: 'invalido', phone: '', experienceYears: -1 },
+      vacancy: { title: '', clientId: '', serviceLine: '', salaryRange: { min: 100, max: 50 } },
+      'executive-search-sla': { weeksElapsed: 6, shortlistCount: 0 },
+      ticket: { subject: '', description: '', clientId: '' },
+      'ticket-sla': { createdAt: new Date(Date.now() - 48 * 3600000).toISOString(), slaDeadline: new Date(Date.now() - 24 * 3600000).toISOString() },
+      'training-program': { title: '', durationWeeks: 6, basePrice: 0 },
+      'training-price': { durationWeeks: 8, basePrice: 5000, groupSize: 20 },
+      'training-date': { startDate: '2026-03-28', endDate: '2026-02-01', durationWeeks: 8 },
+      'headhunting-discount': { discountRate: 20, approvedByMarcos: false },
+      'payment-schedule': { isNewClient: true, yearsOfRelationship: 0 },
+      'outsourcing-team': { agentCount: 3 },
+      'outsourcing-contract': { months: 3 },
+      prospect: { companyName: '', contactName: '', contactEmail: '', interestedServiceLines: [], estimatedDealValue: -100 },
+      client: { companyName: '', contactName: '', contactEmail: '', industry: '' },
+      'conflict-interest': { industry1: 'technology', industry2: 'technology' },
+    };
+
+    var validationFns = {
+      candidate: function (d) { return validateCandidate(d); },
+      vacancy: function (d) { return validateJobVacancy(d); },
+      'executive-search-sla': function (d) { return validateExecutiveSearchSLA(d.weeksElapsed, d.shortlistCount); },
+      ticket: function (d) { return validateSupportTicket(d); },
+      'ticket-sla': function (d) { return validateTicketSLA(d.createdAt, d.slaDeadline); },
+      'training-program': function (d) { return validateTrainingProgram(d); },
+      'training-price': function (d) { return validateTrainingPrice(d.durationWeeks, d.basePrice, d.groupSize); },
+      'training-date': function (d) { return validateEnrollmentDates(d.startDate, d.endDate, d.durationWeeks); },
+      'headhunting-discount': function (d) { return validateHeadhuntingDiscount(d.discountRate, d.approvedByMarcos); },
+      'payment-schedule': function (d) { return validatePaymentSchedule(d.isNewClient, d.yearsOfRelationship); },
+      'outsourcing-team': function (d) { return validateOutsourcingTeamSize(d.agentCount); },
+      'outsourcing-contract': function (d) { return validateOutsourcingContractDuration(d.months); },
+      prospect: function (d) { return validateSalesProspect(d); },
+      client: function (d) { return validateClient(d); },
+      'conflict-interest': function (d) { return validateNoConflictOfInterest(d.industry1, d.industry2); },
+    };
+
+    var validationSelect = document.getElementById('validation-select');
+
+    document.getElementById('btn-validate-valid').addEventListener('click', function () {
+      var key = validationSelect.value;
+      var input = validSamples[key];
+      var fn = validationFns[key];
+      if (fn) showResult('validation-result', { input: input, result: fn(input) });
+    });
+
+    document.getElementById('btn-validate-invalid').addEventListener('click', function () {
+      var key = validationSelect.value;
+      var input = invalidSamples[key];
+      var fn = validationFns[key];
+      if (fn) showResult('validation-result', { input: input, result: fn(input) });
+    });
+
+    // --- VALIDACIÓN LIBRE ---
+    document.getElementById('btn-free-validate').addEventListener('click', function () {
+      var fnName = document.getElementById('free-validation-fn').value;
+      var raw = document.getElementById('free-validation-input').value;
+      try {
+        var input = JSON.parse(raw);
+        var fn = validationFns[fnName];
+        if (fn) showResult('free-validation-result', { funcion: fnName, input: input, result: fn(input) });
+        else showResult('free-validation-result', { error: 'Función no encontrada: ' + fnName });
+      } catch (e) {
+        showResult('free-validation-result', { error: 'JSON inválido: ' + e.message });
+      }
+    });
+
+    // Cargar JSON de ejemplo al iniciar
+    document.getElementById('free-validation-input').value = JSON.stringify(validSamples.candidate, null, 2);
+  </script>
+</body>
+</html>

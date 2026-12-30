@@ -1,0 +1,10 @@
+{
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}
